@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastery: Hàm Số Bậc Hai - Toán 10 (KNTT)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script>
+        window.MathJax = {
+            tex: { 
+                inlineMath: [['$', '$'], ['\\(', '\\)']], 
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            options: { enableMenu: false },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #1e293b; }
+        .math-render { opacity: 1; transition: opacity 0.5s ease; }
+        .choice-btn:active { transform: scale(0.97); }
+        .explanation-box { 
+            border-left: 8px solid #4f46e5; 
+            background-color: #f5f7ff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-check { box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4); }
+        .item-row:hover { background-color: #fdfdfd; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 md:p-6">
+    <div id="game-app" class="w-full max-w-5xl bg-white rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.2)] border border-gray-100 flex flex-col">
+        
+        <!-- Header -->
+        <div class="bg-indigo-600 p-8 text-white text-center relative overflow-hidden rounded-t-[2.5rem]">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-800 via-indigo-600 to-blue-500 opacity-95"></div>
+            <div class="relative z-10">
+                <h1 class="text-3xl font-extrabold tracking-tight text-white mb-2 italic uppercase tracking-wider">Hàm Số Bậc Hai - Mastery Bank 50</h1>
+                <p class="text-indigo-100 text-sm font-medium opacity-90 uppercase tracking-[0.3em]">Hệ thống luyện đề chuẩn hóa dữ liệu thực tế</p>
+            </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div id="progress-container" class="hidden h-3 bg-gray-100 relative">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-700 w-0"></div>
+        </div>
+
+        <!-- Content Area -->
+        <div id="main-content" class="p-6 md:p-12 flex-grow min-h-[600px] flex flex-col overflow-y-auto">
+            <div id="start-screen" class="text-center py-16 my-auto">
+                <div class="text-[10rem] mb-8 leading-none animate-pulse">📝</div>
+                <h2 class="text-4xl font-black text-gray-800 mb-6 uppercase tracking-tighter">BẮT ĐẦU LUYỆN TẬP</h2>
+                <p class="text-gray-500 mb-12 max-w-2xl mx-auto leading-relaxed text-xl">
+                    Chào mừng sĩ tử! Ngân hàng 50 câu bám sát tài liệu PDF đã sẵn sàng. <br>
+                    Các câu hỏi thực tế được trình bày đầy đủ dữ kiện. Phần hướng dẫn giải chi tiết cho tất cả các ý Đúng/Sai.
+                </p>
+                <button onclick="initGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-24 py-6 rounded-[2rem] font-black text-2xl shadow-2xl transition-all active:scale-95 transform hover:-translate-y-1 uppercase">BẮT ĐẦU NGAY</button>
+            </div>
+        </div>
+
+        <!-- Footer Control -->
+        <div id="footer-actions" class="hidden p-8 bg-gray-50 border-t flex flex-col md:flex-row justify-between items-center gap-6 rounded-b-[2.5rem]">
+            <div id="status" class="text-lg font-black text-indigo-500 uppercase tracking-[0.25em]">CÂU 1 / 15</div>
+            <div class="flex gap-4 w-full md:w-auto">
+                <button id="check-btn" onclick="processAnswer()" class="flex-1 md:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-16 py-4 rounded-2xl font-bold text-xl transition shadow-lg btn-check active:scale-95">Kiểm tra</button>
+                <button id="next-btn" onclick="renderNext()" class="hidden flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-16 py-4 rounded-2xl font-bold text-xl shadow-lg transition active:scale-95">Tiếp theo →</button>
+                <button id="result-btn" onclick="finishGame()" class="hidden flex-1 md:flex-none bg-orange-500 hover:bg-orange-600 text-white px-16 py-4 rounded-2xl font-bold text-xl shadow-lg transition active:scale-95">Kết quả</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MASTER_POOL = {
+            part1: [
+                { id: "p1_1", question: "Hàm số nào dưới đây là hàm số bậc hai?", options: ["$y=2x(x^2-5x+3)$", "$y=x^3-3x+2$", "$y=2x^2-\\frac{1}{x}$", "$y=3x(x+3)$"], correct: 3, explanation: "Hàm số bậc hai có dạng tổng quát $y = ax^2 + bx + c$ với $a \\ne 0$. <br><b>Phân tích:</b> <br>- Đáp án A, B là hàm bậc 3. <br>- Đáp án C chứa biến $x$ ở mẫu nên không là hàm đa thức. <br>- Đáp án D: $y = 3x^2 + 9x$ thỏa mãn định nghĩa ($a=3, b=9, c=0$)." },
+                { id: "p1_2", question: "Tọa độ đỉnh $I$ của parabol $(P): y = x^2 - 4x + 1$ là:", options: ["$I(4; 1)$", "$I(2; -3)$", "$I(-4; 33)$", "$I(2; 1)$"], correct: 1, explanation: "Hoành độ đỉnh: $x_I = -\\frac{b}{2a} = -\\frac{-4}{2 \\cdot 1} = 2$. <br>Tung độ đỉnh: Thay $x=2$ vào hàm số: $y_I = f(2) = 2^2 - 4(2) + 1 = 4 - 8 + 1 = -3$. <br>Vậy đỉnh là $I(2; -3)$." },
+                { id: "p1_3", question: "Trục đối xứng của parabol $y = 2x^2 + 4x + 1$ là đường thẳng có phương trình:", options: ["$x=1$", "$x=-1$", "$x=-2$", "$x=2$"], correct: 1, explanation: "Trục đối xứng của parabol $y = ax^2 + bx + c$ là đường thẳng $x = -\\frac{b}{2a}$. <br>Thay số: $x = -\\frac{4}{2 \\cdot 2} = -1$." },
+                { id: "p1_4", question: "Xác định parabol $y = ax^2 + bx + 2$ biết đồ thị đi qua hai điểm $M(1; 5)$ và $N(-2; 8)$.", options: ["$y=2x^2+x+2$", "$y=x^2+2x+2$", "$y=2x^2-x+2$", "$y=x^2+x+2$"], correct: 0, explanation: "Thay tọa độ các điểm vào phương trình: <br>1. Qua $M(1;5) \\Rightarrow a + b + 2 = 5 \\Rightarrow a + b = 3$. <br>2. Qua $N(-2;8) \\Rightarrow 4a - 2b + 2 = 8 \\Rightarrow 2a - b = 3$. <br>Giải hệ phương trình ta được $a = 2, b = 1$. Vậy phương trình là $y = 2x^2 + x + 2$." },
+                { id: "p1_5", question: "Một quả bóng được ném vào không trung có chiều cao tính từ lúc bắt đầu ném ra được cho bởi công thức $h(t) = -t^2 + 2t + 3$ (m), trong đó $t$ là thời gian tính bằng giây ($t \\ge 0$). Tính độ cao lớn nhất quả bóng đạt được.", options: ["1 mét", "2 mét", "3 mét", "4 mét"], correct: 3, explanation: "Độ cao lớn nhất đạt được tại đỉnh của parabol. <br>Hoành độ đỉnh $t = -\\frac{b}{2a} = -\\frac{2}{2(-1)} = 1$ (s). <br>Độ cao lớn nhất $h(1) = -(1)^2 + 2(1) + 3 = 4$ mét." },
+                { id: "p1_6", question: "Cửa hàng bán bưởi Đoan Hùng nhập vào với giá 30.000 đồng/quả. Hiện nay cửa hàng đang bán bưởi với giá 50.000 đồng/quả và mỗi ngày bán được 40 quả. Ước tính nếu cửa hàng cứ giảm giá mỗi quả 1.000 đồng thì số lượng bưởi bán được tăng thêm 10 quả. Xác định giá bán để cửa hàng thu được lợi nhuận lớn nhất.", options: ["40.000 đồng", "42.000 đồng", "45.000 đồng", "38.000 đồng"], correct: 1, explanation: "Gọi $x$ là giá bán (đồng), $30.000 \\le x \\le 50.000$. <br>- Số tiền giảm giá cho mỗi quả: $50.000 - x$. <br>- Số quả bưởi bán tăng thêm: $10 \\cdot \\frac{50.000 - x}{1000} = 500 - 0,01x$. <br>- Tổng số quả bán được: $40 + (500 - 0,01x) = 540 - 0,01x$. <br>- Lợi nhuận mỗi ngày: $L(x) = (x - 30.000)(540 - 0,01x) = -0,01x^2 + 840x - 16.200.000$. <br>- Hàm số đạt giá trị lớn nhất tại đỉnh $x = -\\frac{840}{2(-0,01)} = 42.000$ đồng." },
+                { id: "p1_7", question: "Cổng Arch tại thành phố St Louis rộng 162m. Trên thành cổng, tại vị trí có độ cao 43m so với mặt đất, người ta thả một sợi dây chạm đất cách chân cổng A một đoạn 10m. Tính độ cao của cổng (làm tròn hàng đơn vị).", options: ["162 m", "175 m", "186 m", "195 m"], correct: 2, explanation: "Đặt gốc tọa độ tại chân A. Parabol qua $(0,0)$ và $(162,0) \\Rightarrow y = ax(x-162)$. <br>Tại $x=10, y=43 \\Rightarrow 43 = a(10)(-152) \\Rightarrow a = -43/1520$. <br>Đỉnh cổng tại $x=81 \\Rightarrow y_{max} = -\\frac{43}{1520}(81)(81-162) \\approx 185,6$ m. Làm tròn: 186 m." },
+                { id: "p1_8", question: "Tìm khoảng đồng biến của hàm số $y = 2x^2 - 4x + 1$.", options: ["$(-\\infty; 1)$", "$(1; +\\infty)$", "$(2; +\\infty)$", "$\\mathbb{R}$"], correct: 1, explanation: "Hệ số $a=2 > 0$ nên parabol hướng lên. Đỉnh có hoành độ $x_I = 1$. <br>Hàm số đồng biến trên khoảng bên phải đỉnh: $(1; +\\infty)$." },
+                { id: "p1_9", question: "Giao điểm của parabol $y = x^2 - 3x + 2$ với trục tung $Oy$ là:", options: ["$(1;0)$", "$(2;0)$", "$(0;2)$", "$(0;1)$"], correct: 2, explanation: "Giao điểm trục tung luôn có $x=0$. Thay $x=0$ vào hàm số $\\Rightarrow y=2$." },
+                { id: "p1_10", question: "Tìm tập giá trị của hàm số bậc hai $y = x^2 - 4x + 3$.", options: ["$\\mathbb{R}$", "$[-1; +\\infty)$", "$[1; +\\infty)$", "$(-\\infty; -1]$"], correct: 1, explanation: "Đỉnh có tung độ $y_I = -1$. Vì $a=1>0$, đồ thị hướng lên nên tập giá trị là $[-1; +\\infty)$." },
+                { id: "p1_11", question: "Xác định $m$ để parabol $y = x^2 - 2x + m$ có đỉnh nằm trên trục hoành.", options: ["$m=1$", "$m=-1$", "$m=0$", "$m=2$"], correct: 0, explanation: "Đỉnh trên Ox $\\Leftrightarrow y_I = 0 \\Leftrightarrow \\Delta = 0 \\Leftrightarrow 4 - 4m = 0 \\Leftrightarrow m=1$." },
+                { id: "p1_12", question: "Trục đối xứng của parabol $y = 3x^2 - 12x + 1$ là:", options: ["$x=2$", "$x=-2$", "$x=4$", "$x=0$"], correct: 0, explanation: "$-b/2a = 12/6 = 2$." },
+                { id: "p1_13", question: "Tìm tham số $m$ để parabol $y=x^2-2x+m-1$ không có điểm chung với trục hoành.", options: ["$m < 2$", "$m > 2$", "$m = 2$", "$m > 1$"], correct: 1, explanation: "Không cắt trục hoành khi phương trình vô nghiệm: $\\Delta' < 0$. <br>$\\Delta' = 1 - (m-1) = 2 - m < 0 \\Rightarrow m > 2$." },
+                { id: "p1_14", question: "Hàm số đạt giá trị nhỏ nhất bằng 5 tại $x = -1$ là:", options: ["$y = x^2+2x+6$", "$y = (x+1)^2+4$", "$y = x^2-2x+8$", "$y = -x^2-2x+4$"], correct: 0, explanation: "Xét $y = x^2+2x+6$: Đỉnh $x_I = -1, y_I = 1-2+6=5, a=1>0$. Thỏa mãn." },
+                { id: "p1_15", question: "Giá trị lớn nhất của hàm số $y = -x^2 + 6x - 1$ là:", options: ["8", "10", "9", "5"], correct: 0, explanation: "$x_I = 3 \\Rightarrow y_{max} = f(3) = -9+18-1=8$." },
+                { id: "p1_16", question: "Số giao điểm của $y = x^2 - 4x + 4$ với trục hoành là:", options: ["0", "1", "2", "3"], correct: 1, explanation: "$\\Delta = 16-16=0 \\Rightarrow$ Tiếp xúc tại 1 điểm duy nhất." },
+                { id: "p1_17", question: "Tung độ đỉnh của $y = x^2 - 2x + 5$ là:", options: ["4", "5", "1", "3"], correct: 0, explanation: "$x_I=1 \\Rightarrow y_I=4$." },
+                { id: "p1_18", question: "Tìm khoảng nghịch biến của $y = -x^2 + 4x - 3$.", options: ["$(2; +\\infty)$", "$(-\\infty; 2)$", "$\\mathbb{R}$", "$(0; 2)$"], correct: 0, explanation: "$a=-1<0$ nên hướng xuống. Đỉnh $x=2$. Nghịch biến trên $(2; +\\infty)$." },
+                { id: "p1_19", question: "Hàm số nào đi qua gốc tọa độ $O(0;0)$?", options: ["$y=x^2-x$", "$y=x^2+1$", "$y=x^2+x+1$", "$y=2x$"], correct: 0, explanation: "Thay $(0,0)$ vào: $0 = 0-0$ (Đúng)." },
+                { id: "p1_20", question: "Cửa hàng trà sữa Golden Tea giá 30k được 4000 khách. Tăng 1k giảm 100 khách. Tìm doanh thu lớn nhất (triệu đồng).", options: ["122.5 triệu", "120 triệu", "125 triệu", "130 triệu"], correct: 0, explanation: "$f(x) = (30+x)(4000-100x) = -100x^2 + 1000x + 120000$. Đỉnh tại $x=5 \\Rightarrow f(5) = 122.5$ triệu." },
+                { id: "p1_21", question: "Hệ số $a$ của parabol quay bề lõm lên trên là:", options: ["$a > 0$", "$a < 0$", "$a = 0$", "$a = 1$"], correct: 0, explanation: "Lý thuyết." },
+                { id: "p1_22", question: "Giá trị nhỏ nhất của $y = x^2 - 4x + 3$ trên đoạn $[0; 4]$ là:", options: ["-1", "3", "0", "1"], correct: 0, explanation: "Đỉnh $x=2 \\in [0,4]$. $f(2)=-1$. Tại biên: $f(0)=3, f(4)=3$. Vậy GTNN là $-1$." },
+                { id: "p1_23", question: "Trục đối xứng của $y = x^2 + 2x$ là:", options: ["$x=-1$", "$x=1$", "$x=2$", "$x=0$"], correct: 0, explanation: "$-2/2 = -1$." },
+                { id: "p1_24", question: "Hoành độ đỉnh của $y = 5x^2 - 10x + 7$ là:", options: ["1", "-1", "2", "0"], correct: 0, explanation: "$-(-10)/10 = 1$." },
+                { id: "p1_25", question: "Hàm số nào đồng biến trên khoảng $(-\\infty; 2)$?", options: ["$y = -x^2 + 4x + 1$", "$y = x^2 - 4x + 3$", "$y = -x^2 + 2x$", "$y = x^2 - 2x$"], correct: 0, explanation: "$a=-1<0$, đỉnh $x=2$. Đồng biến trên $(-\\infty; 2)$." },
+                { id: "p1_26", question: "Giao Ox của $y = x^2 - 3x + 2$ là:", options: ["$(1;0), (2;0)$", "$(0;2)$", "$(1;2)$", "$(-1;0)$"], correct: 0, explanation: "Phương trình có nghiệm 1 và 2." },
+                { id: "p1_27", question: "Tập xác định của hàm số bậc hai là:", options: ["$\\mathbb{R}$", "$(0; +\\infty)$", "$\\mathbb{R} \\setminus \\{0\\}$", "$[0; +\\infty)$"], correct: 0, explanation: "Lý thuyết." },
+                { id: "p1_28", question: "Điểm $M(-1; 4)$ thuộc đồ thị hàm số nào?", options: ["$y = x^2 - x + 2$", "$y = 2x^2 + 2$", "$y = -x^2 + 5$", "$y = x^2 + 3$"], correct: 0, explanation: "Thay $x=-1$: $1+1+2=4$." },
+                { id: "p1_29", question: "Tìm $m$ để $y = x^2 - 2x + m$ đi qua $A(2; 5)$.", options: ["5", "3", "4", "0"], correct: 0, explanation: "$5 = 4-4+m \\Rightarrow m=5$." },
+                { id: "p1_30", question: "Hàm số đạt giá trị lớn nhất tại đỉnh khi:", options: ["$a < 0$", "$a > 0$", "$\\Delta = 0$", "$b = 0$"], correct: 0, explanation: "Parabol mở xuống dưới." }
+            ],
+            part2: [
+                { id: "p2_1", question: "Cho hàm số $y=f(x)=x^2-4x+3$. Xét tính đúng/sai của các khẳng định sau:", items: [
+                    { text: "Đồ thị hàm số cắt trục hoành tại hai điểm phân biệt có hoành độ dương.", isTrue: true },
+                    { text: "Hàm số đạt giá trị nhỏ nhất bằng $-1$ tại $x = 2$.", isTrue: true },
+                    { text: "Trục đối xứng của parabol là đường thẳng $x = -2$.", isTrue: false },
+                    { text: "Đồ thị đi qua điểm $A(0; 3)$.", isTrue: true }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a) Đúng. Giải $x^2-4x+3=0 \\Rightarrow x=1, x=3$ (đều dương).<br>b) Đúng. $a=1>0$, đỉnh $x_I = 2, y_I = -1$.<br>c) Sai. Trục đối xứng phải là $x = -(-4)/2 = 2$.<br>d) Đúng. Thay $x=0 \\Rightarrow y=3$." },
+                { id: "p2_2", question: "Doanh nghiệp bán xe Future Fi: Nhập 28tr, bán 32tr thì bán được 650 chiếc. Giảm 1tr thì bán tăng 200 chiếc. Gọi $x$ (triệu đồng) là tiền giảm ($0 \\le x \\le 4$).", items: [
+                    { text: "Lợi nhuận khi bán một chiếc xe sau giảm giá là $4 - x$ (triệu đồng).", isTrue: true },
+                    { text: "Số lượng xe bán được trong một năm là $650 + 200x$ (chiếc).", isTrue: true },
+                    { text: "Lợi nhuận cả năm là hàm bậc hai $T = -200x^2 + 150x + 2600$ (triệu đồng).", isTrue: true },
+                    { text: "Lợi nhuận đạt lớn nhất khi giảm giá 0.5 triệu đồng.", isTrue: false }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a) Đúng. Lợi nhuận gốc $32-28=4$, sau giảm x còn $4-x$.<br>b) Đúng. Ban đầu 650 xe, giảm x triệu tăng $200x$ xe.<br>c) Đúng. $T(x) = (4-x)(650+200x) = -200x^2 + 150x + 2600$.<br>d) Sai. Đỉnh tại $x = -150/(-400) = 0.375$ triệu đồng." },
+                { id: "p2_3", question: "Cho Parabol $(P): y = -2x^2 + 4x + 1$. Khẳng định nào đúng/sai:", items: [
+                    { text: "Đỉnh của parabol có tọa độ là $I(1; 3)$.", isTrue: true },
+                    { text: "Parabol có bề lõm hướng xuống phía dưới.", isTrue: true },
+                    { text: "Giao điểm của đồ thị với trục tung là điểm $(0; 1)$.", isTrue: true },
+                    { text: "Hàm số nghịch biến trên khoảng $(-\\infty; 1)$.", isTrue: false }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a) Đúng. $x_I=1, y_I=3$.<br>b) Đúng. $a = -2 < 0$.<br>c) Đúng. $f(0)=1$.<br>d) Sai. Với $a < 0$, đồ thị đi lên (đồng biến) bên trái đỉnh: $(-\\infty; 1)$." },
+                { id: "p2_4", question: "Vận động viên nhảy cầu từ độ cao 5m có quỹ đạo $h(t) = -5t^2 + 4t + 5$ (t là giây, h là mét).", items: [
+                    { text: "Độ cao ban đầu của vận động viên là 5 mét.", isTrue: true },
+                    { text: "Sau 0.4 giây vận động viên đạt độ cao lớn nhất.", isTrue: true },
+                    { text: "Độ cao lớn nhất đạt được là 5.8 mét.", isTrue: true },
+                    { text: "Sau 2 giây vận động viên vẫn chưa chạm mặt nước.", isTrue: false }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a) Đúng. $h(0)=5$.<br>b) Đúng. Đỉnh tại $t = -4/-10 = 0.4$.<br>c) Đúng. $h(0.4) = 5.8$.<br>d) Sai. Tại $t=2, h(2) = -20+8+5 = -7 < 0$ (đã chìm)." },
+                { id: "p2_5", question: "Xét hàm số $y = x^2 - 4x - 1$ trên đoạn $[-1; 4]$:", items: [
+                    { text: "Giá trị nhỏ nhất của hàm số trên đoạn này là $-5$.", isTrue: true },
+                    { text: "Giá trị lớn nhất của hàm số trên đoạn này là 4.", isTrue: true },
+                    { text: "Hàm số đồng biến trên toàn bộ đoạn $[-1; 4]$.", isTrue: false },
+                    { text: "Tại $x=4$, giá trị của hàm số là $-1$.", isTrue: true }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a) Đúng. Đỉnh $x=2 \\in [-1,4]$ cho $y=-5$.<br>b) Đúng. Tại biên $x=-1, y=4$.<br>c) Sai. Nghịch biến trên $(-1, 2)$ và đồng biến trên $(2, 4)$.<br>d) Đúng. Thay $x=4$." },
+                { id: "p2_6", question: "Cổng Arch rộng 162m, độ cao chân cổng tại gốc là (0,0), qua điểm (10, 43):", items: [
+                    { text: "Trục đối xứng của cổng là đường thẳng $x = 81$.", isTrue: true },
+                    { text: "Độ cao cổng Arch lớn hơn 180 mét.", isTrue: true },
+                    { text: "Hệ số $a$ của parabol xấp xỉ $-0.028$.", isTrue: true },
+                    { text: "Tại $x=0$, cổng đạt cao độ cao nhất.", isTrue: false }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a, b, c) Đúng theo tính toán ví dụ 16: $h \\approx 185.6$m.<br>d) Sai. Đạt cao nhất tại đỉnh $x=81$." },
+                { id: "p2_7", question: "Cửa hàng bán bưởi nhập 30k, bán 50k được 40 quả. Giảm 1k tăng 10 quả.", items: [
+                    { text: "Hàm lợi nhuận là $L(x) = -0.01x^2 + 840x - 16.200.000$.", isTrue: true },
+                    { text: "Lợi nhuận đạt tối đa là 1.44 triệu đồng/ngày.", isTrue: true },
+                    { text: "Nếu bán giá 30k thì lợi nhuận bằng 0.", isTrue: true },
+                    { text: "Để đạt lợi nhuận lớn nhất, cửa hàng cần bán giá 45k.", isTrue: false }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a, b, c) Đúng.<br>d) Sai. Giá bán tối ưu là 42k." },
+                { id: "p2_8", question: "Cho hàm số $y = ax^2 + bx + c$ ($a \\ne 0$):", items: [
+                    { text: "Đỉnh luôn là giá trị lớn nhất nếu hằng số $a$ âm.", isTrue: true },
+                    { text: "Đồ thị cắt trục tung tại duy nhất một điểm.", isTrue: true },
+                    { text: "Nếu $\\Delta < 0$, đồ thị không cắt trục hoành.", isTrue: true },
+                    { text: "Trục đối xứng luôn song song trục tung.", isTrue: true }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>Cả 4 ý đều đúng theo tính chất lý thuyết của parabol." },
+                { id: "p2_9", question: "Cho $y = -x^2 + 6x - 5$:", items: [
+                    { text: "Cắt trục tung tại điểm có tung độ dương.", isTrue: false },
+                    { text: "Giao Ox tại hai điểm có hoành độ trái dấu.", isTrue: false },
+                    { text: "Giá trị lớn nhất của hàm số là 4.", isTrue: true },
+                    { text: "Nghịch biến trên khoảng $(3; +\\infty)$.", isTrue: true }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a) Sai. $x=0 \\Rightarrow y=-5$.<br>b) Sai. Nghiệm 1 và 5 (đều dương).<br>c) Đúng. Đỉnh $I(3, 4)$.<br>d) Đúng. Nhánh phải đi xuống." },
+                { id: "p2_10", question: "Về hàm số $y = x^2 - 2x + 3$:", items: [
+                    { text: "Hàm số đạt giá trị nhỏ nhất bằng 2.", isTrue: true },
+                    { text: "Đồ thị không cắt trục hoành.", isTrue: true },
+                    { text: "Hàm số đồng biến trên $(-\\infty; 1)$.", isTrue: false },
+                    { text: "Tọa độ đỉnh là $I(1, 2)$.", isTrue: true }
+                ], explanation: "<b>Phân tích chi tiết:</b><br>a, b, d) Đúng.<br>c) Sai. $a>0$, nhánh trái đi xuống (nghịch biến)." }
+            ],
+            part3: [
+                { id: "p3_1", question: "Tìm hoành độ đỉnh của parabol $y = 3x^2 - 2x + 1$. (Nhập phân số a/b).", keywords: ["1/3"], explanation: "$x_I = -b/2a = 1/3$." },
+                { id: "p3_2", question: "Tính tổng GTLN và GTNN của $y = x^2 - 4x + 3$ trên đoạn $[-1; 4]$.", keywords: ["7"], explanation: "Min = -1, Max = 8. Tổng = 7." },
+                { id: "p3_3", question: "Quỹ đạo bóng golf $h(t) = -16t^2 + 64t$. Tính độ cao (m) sau 3 giây.", keywords: ["48"], explanation: "$h(3) = 48$." },
+                { id: "p3_4", question: "Tìm $m$ để $y = x^2 - 2x + m$ đạt giá trị nhỏ nhất bằng 5.", keywords: ["6"], explanation: "$1-2+m=5 \\Rightarrow m=6$." },
+                { id: "p3_5", question: "Tính độ cao nhất (m) của vận động viên $h(t) = -5t^2 + 4t + 5$.", keywords: ["5.8"], explanation: "$h(0.4)=5.8$." },
+                { id: "p3_6", question: "Xác định tung độ đỉnh của $y = -x^2 + 4x - 3$.", keywords: ["1"], explanation: "$y_I=1$." },
+                { id: "p3_7", question: "Tìm $a+b$ biết $y = x^2 + ax + b$ đạt giá trị nhỏ nhất bằng 5 tại $x = -1$.", keywords: ["8"], explanation: "$a=2, b=6 \\Rightarrow a+b=8$." },
+                { id: "p3_8", question: "Khoảng cách giữa hai giao điểm Ox của $y = x^2 - 4x + 3$ là:", keywords: ["2"], explanation: "$|3-1|=2$." },
+                { id: "p3_9", question: "Tung độ đỉnh của $y = ax^2 + 4x + a - 2$ có trục $x=2$ là:", keywords: ["1"], explanation: "$a=-1 \\Rightarrow y_I=1$." },
+                { id: "p3_10", question: "Bóng ném chạm đất sau bao lâu (s) nếu $h(t) = -4.9t^2 + 12.2t + 1.2$? (Hàng phần trăm).", keywords: ["2.58"], explanation: "$t \\approx 2.58$." }
+            ]
+        };
+
+        let currentSession = [];
+        let currentIndex = 0;
+        let score = 0;
+        let selectedAnswers = null;
+
+        function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+        function initGame() {
+            const playedIds = JSON.parse(localStorage.getItem('played_ids_final_v3') || '[]');
+            const getFresh = (pool, count) => {
+                let available = pool.filter(q => !playedIds.includes(q.id));
+                if (available.length < count) {
+                    available = pool; 
+                    localStorage.setItem('played_ids_final_v3', '[]'); 
+                }
+                return shuffle(available).slice(0, count);
+            };
+
+            const p1 = getFresh(MASTER_POOL.part1, 7);
+            const p2 = getFresh(MASTER_POOL.part2, 5);
+            const p3 = getFresh(MASTER_POOL.part3, 3);
+
+            currentSession = [...p1, ...p2, ...p3];
+            localStorage.setItem('played_ids_final_v3', JSON.stringify([...playedIds, ...currentSession.map(q => q.id)]));
+
+            currentIndex = 0; score = 0;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('footer-actions').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('main-content');
+            const data = currentSession[currentIndex];
+            const qNum = currentIndex + 1;
+            selectedAnswers = (currentIndex < 7) ? null : (currentIndex < 12 ? {} : "");
+
+            document.getElementById('status').innerText = `CÂU ${qNum} / 15`;
+            document.getElementById('progress-bar').style.width = `${(qNum / 15) * 100}%`;
+            document.getElementById('check-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('result-btn').classList.add('hidden');
+
+            let html = `<div class="fade-in">
+                <div class="mb-10 flex items-center gap-4">
+                    <span class="bg-indigo-600 text-white text-xs font-black px-5 py-2.5 rounded-2xl uppercase tracking-widest shadow-lg shadow-indigo-100">PHẦN ${qNum <= 7 ? 'I' : (qNum <= 12 ? 'II' : 'III')}</span>
+                    <span class="text-xs font-bold text-indigo-300">Toán 10 - KNTT</span>
+                </div>
+                <div class="text-xl md:text-2xl font-bold text-gray-800 mb-12 leading-relaxed math-render" id="q-text">${data.question}</div>`;
+
+            if (currentIndex < 7) { 
+                html += `<div class="grid gap-6">`;
+                data.options.forEach((opt, i) => {
+                    html += `<button onclick="pickMCQ(${i})" id="mcq-${i}" class="choice-btn group p-7 border-2 border-gray-100 rounded-[2rem] text-left hover:border-indigo-400 hover:bg-indigo-50 transition-all flex items-center gap-8">
+                        <div class="w-14 h-14 rounded-3xl bg-gray-50 group-hover:bg-indigo-100 flex items-center justify-center font-black text-gray-400 group-hover:text-indigo-600 transition-colors text-2xl">${String.fromCharCode(65+i)}</div>
+                        <div class="text-xl font-semibold text-gray-700 math-render">${opt}</div>
+                    </button>`;
+                });
+                html += `</div>`;
+            } else if (currentIndex < 12) { 
+                html += `<div class="space-y-6">`;
+                data.items.forEach((item, i) => {
+                    html += `<div class="item-row flex flex-col md:flex-row md:items-center justify-between p-7 bg-gray-50 rounded-[2.5rem] border border-gray-100 gap-6">
+                        <span class="text-xl text-gray-700 font-bold leading-relaxed math-render">${item.text}</span>
+                        <div class="flex gap-4 min-w-[260px]">
+                            <button onclick="pickTF(${i}, true)" id="tf-${i}-t" class="flex-1 py-5 rounded-[1.5rem] border-2 border-white bg-white font-black text-lg transition active:scale-90 shadow-sm">ĐÚNG</button>
+                            <button onclick="pickTF(${i}, false)" id="tf-${i}-f" class="flex-1 py-5 rounded-[1.5rem] border-2 border-white bg-white font-black text-lg transition active:scale-90 shadow-sm">SAI</button>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            } else { 
+                html += `<div class="relative max-w-lg mx-auto mt-12">
+                    <input type="text" id="short-ans" class="w-full p-10 border-4 border-gray-100 rounded-[3rem] text-6xl font-black text-center text-indigo-600 focus:border-indigo-500 outline-none transition shadow-inner" placeholder="?">
+                </div>`;
+            }
+
+            html += `<div id="exp-box" class="hidden mt-12 p-10 rounded-[3rem] explanation-box"></div></div>`;
+            container.innerHTML = html;
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise().then(() => {
+                    document.querySelectorAll('.math-render').forEach(el => el.classList.add('ready'));
+                });
+            }
+        }
+
+        function pickMCQ(idx) {
+            selectedAnswers = idx;
+            document.querySelectorAll('[id^="mcq-"]').forEach(b => b.classList.replace('border-indigo-500', 'border-gray-100'));
+            document.getElementById(`mcq-${idx}`).classList.replace('border-gray-100', 'border-indigo-500');
+        }
+
+        function pickTF(idx, val) {
+            if (typeof selectedAnswers !== 'object') selectedAnswers = {};
+            selectedAnswers[idx] = val;
+            const btnT = document.getElementById(`tf-${idx}-t`), btnF = document.getElementById(`tf-${idx}-f`);
+            btnT.className = `flex-1 py-5 rounded-[1.5rem] border-2 font-black text-lg transition active:scale-90 ${val === true ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white border-white text-gray-400'}`;
+            btnF.className = `flex-1 py-5 rounded-[1.5rem] border-2 font-black text-lg transition active:scale-90 ${val === false ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white border-white text-gray-400'}`;
+        }
+
+        function processAnswer() {
+            const data = currentSession[currentIndex];
+            let isCorrect = false;
+
+            if (currentIndex < 7) {
+                if (selectedAnswers === null) return;
+                isCorrect = (selectedAnswers === data.correct);
+                if (isCorrect) score += 1;
+                document.getElementById(`mcq-${data.correct}`).classList.add('bg-green-100', 'border-green-600');
+                if(!isCorrect) document.getElementById(`mcq-${selectedAnswers}`).classList.add('bg-red-100', 'border-red-600');
+            } else if (currentIndex < 12) {
+                let correctCount = 0;
+                data.items.forEach((item, i) => { if (selectedAnswers[i] === item.isTrue) correctCount++; });
+                const points = [0, 0.1, 0.25, 0.5, 1];
+                score += points[correctCount];
+                isCorrect = (correctCount === 4);
+            } else {
+                const input = document.getElementById('short-ans').value.trim().toLowerCase().replace(',', '.');
+                isCorrect = data.keywords.some(k => input.includes(k.toLowerCase()));
+                if (isCorrect) score += 1;
+            }
+
+            const exp = document.getElementById('exp-box');
+            exp.innerHTML = `<h4 class="text-indigo-800 font-extrabold text-2xl mb-6 uppercase tracking-tighter">${isCorrect ? '✨ PHẢN HỒI CHÍNH XÁC!' : '❌ HÃY XEM LỜI GIẢI'}</h4>
+                             <div class="text-indigo-600 font-medium leading-relaxed math-render text-xl" id="exp-text">${data.explanation}</div>`;
+            exp.classList.remove('hidden');
+            document.getElementById('check-btn').classList.add('hidden');
+
+            if (currentIndex === 14) document.getElementById('result-btn').classList.remove('hidden');
+            else document.getElementById('next-btn').classList.remove('hidden');
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise().then(() => {
+                    const el = document.getElementById('exp-text');
+                    if(el) el.classList.add('ready');
+                });
+            }
+        }
+
+        function renderNext() { currentIndex++; renderQuestion(); }
+
+        function finishGame() {
+            const container = document.getElementById('main-content');
+            document.getElementById('footer-actions').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            let rank = score >= 9 ? "XUẤT SẮC" : (score >= 7 ? "KHÁ GIỎI" : "CẦN CỐ GẮNG");
+            container.innerHTML = `<div class="text-center py-20 fade-in"><div class="text-[14rem] mb-12 animate-pulse drop-shadow-2xl">🏆</div><h2 class="text-7xl font-black text-gray-800 mb-6 uppercase tracking-tighter">${rank}</h2><div class="text-[12rem] leading-none font-black text-indigo-600 my-20 tracking-tighter italic">${score.toFixed(2)}<span class="text-4xl text-gray-300 ml-8 not-italic">/10</span></div><button onclick="location.reload()" class="bg-indigo-600 text-white px-24 py-8 rounded-[3.5rem] font-black text-4xl shadow-2xl hover:bg-indigo-700 transition active:scale-95">CHƠI LẠI</button></div>`;
+        }
+    </script>
+</body>
+</html>
